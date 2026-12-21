@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { findDisclosures } from './disclosures'
 import './App.css'
 
 type NvdCve = {
@@ -159,6 +160,7 @@ function App() {
   const [newsResults, setNewsResults] = useState<NewsArticle[]>([])
   const [newsUnavailable, setNewsUnavailable] = useState(false)
   const [siteTotal, setSiteTotal] = useState(0)
+  const [siteNvdUnavailable, setSiteNvdUnavailable] = useState(false)
   const [siteQuery, setSiteQuery] = useState('')
   const [ubuntuRecord, setUbuntuRecord] = useState<UbuntuCve>()
   const [ubuntuLoading, setUbuntuLoading] = useState(false)
@@ -190,6 +192,8 @@ function App() {
     setUbuntuUnavailable(false)
     setSearchMode('cve')
     setSiteResults([])
+    setSiteTotal(0)
+    setSiteNvdUnavailable(false)
     setNewsResults([])
     setCve(undefined)
     setProductFilter('')
@@ -269,6 +273,8 @@ function App() {
     setSiteQuery(query)
     setCve(undefined)
     setSiteResults([])
+    setSiteTotal(0)
+    setSiteNvdUnavailable(false)
     setNewsResults([])
     setNewsUnavailable(false)
     setLoading(true)
@@ -278,7 +284,7 @@ function App() {
     const timeout = window.setTimeout(() => controller.abort(), 20000)
     try {
       const nvdParams = new URLSearchParams({ keywordSearch: query, resultsPerPage: '1' })
-      const coverageQuery = `${query} (vulnerability OR vulnerabilities OR "security flaw" OR breach OR exploit OR hack OR CVE)`
+      const coverageQuery = `"${query.replaceAll('"', '')}" (vulnerability OR vulnerabilities OR "security flaw" OR breach OR CVE)`
       const newsParams = new URLSearchParams({ query: coverageQuery, mode: 'ArtList', format: 'json', maxrecords: '10', sort: 'HybridRel' })
       const startDate = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)
       const endDate = new Date()
@@ -287,26 +293,23 @@ function App() {
       newsParams.set('enddatetime', `${compactDate(endDate)}235959`)
       const [nvdOutcome, newsOutcome] = await Promise.allSettled([
         fetch(`${API_ROOT}?${nvdParams.toString()}`, { signal: controller.signal }),
-        fetch(`https://api.gdeltproject.org/api/v2/doc/doc?${newsParams.toString()}`, { signal: controller.signal }),
+        fetch(`/api/news?${newsParams.toString()}`, { signal: controller.signal }),
       ])
-      if (nvdOutcome.status === 'rejected') throw nvdOutcome.reason
-      const response = nvdOutcome.value
-      if (response.status === 429) throw new Error('NVD is receiving too many requests right now. Wait a moment, then try again.')
-      if (!response.ok) throw new Error(`NVD returned an error (${response.status}). Try again shortly.`)
-      // NVD keyword pages begin with older records, so read the final page for recent matches.
-      const countData = await response.json() as { totalResults?: number }
-      const total = countData.totalResults || 0
-      setSiteTotal(total)
-      if (total > 0) {
-        const latestParams = new URLSearchParams(nvdParams)
-        latestParams.set('resultsPerPage', '20')
-        latestParams.set('startIndex', Math.max(0, total - 20).toString())
-        const latestResponse = await fetch(`${API_ROOT}?${latestParams.toString()}`, { signal: controller.signal })
-        if (latestResponse.status === 429) throw new Error('NVD is receiving too many requests right now. Wait a moment, then try again.')
-        if (!latestResponse.ok) throw new Error(`NVD returned an error (${latestResponse.status}). Try again shortly.`)
-        const latestData = await latestResponse.json() as { vulnerabilities?: SearchResult[] }
-        setSiteResults((latestData.vulnerabilities || []).sort((a, b) => b.cve.published.localeCompare(a.cve.published)))
-      }
+      try {
+        if (nvdOutcome.status !== 'fulfilled' || !nvdOutcome.value.ok) throw new Error('NVD unavailable')
+        const countData = await nvdOutcome.value.json() as { totalResults?: number }
+        const total = countData.totalResults || 0
+        setSiteTotal(total)
+        if (total > 0) {
+          const latestParams = new URLSearchParams(nvdParams)
+          latestParams.set('resultsPerPage', '20')
+          latestParams.set('startIndex', Math.max(0, total - 20).toString())
+          const latestResponse = await fetch(`${API_ROOT}?${latestParams}`, { signal: controller.signal })
+          if (!latestResponse.ok) throw new Error('NVD unavailable')
+          const latestData = await latestResponse.json() as { vulnerabilities?: SearchResult[] }
+          setSiteResults((latestData.vulnerabilities || []).sort((a, b) => b.cve.published.localeCompare(a.cve.published)))
+        }
+      } catch { setSiteNvdUnavailable(true) }
       if (newsOutcome.status === 'fulfilled' && newsOutcome.value.ok) {
         try {
           const newsData = await newsOutcome.value.json() as { articles?: NewsArticle[] }
@@ -368,6 +371,7 @@ function App() {
   }).slice(0, 5), [cve])
   const externalDatabases = useMemo(() => cve ? externalDatabasesFor(cve.id) : [], [cve?.id])
   const disclosureQuery = siteQuery ? `"${siteQuery}" (vulnerability OR "security flaw" OR breach OR CVE)` : ''
+  const disclosures = useMemo(() => findDisclosures(siteQuery), [siteQuery])
   const googleDisclosureUrl = disclosureQuery ? `https://www.google.com/search?q=${encodeURIComponent(disclosureQuery)}` : ''
   const bingDisclosureUrl = disclosureQuery ? `https://www.bing.com/search?q=${encodeURIComponent(disclosureQuery)}` : ''
 
@@ -487,8 +491,9 @@ function App() {
 
         {searchMode === 'site' && !loading && !error && <section className="site-results" aria-live="polite">
           <div className="site-results-heading"><div><h2>{siteQuery ? `Results for “${siteQuery}”` : 'Search a site or product'}</h2></div>{siteQuery && <span className="site-total">{siteTotal.toLocaleString()} public records</span>}</div>
-          {siteQuery && <p className="match-disclaimer">These records mention your search term in NVD searchable content. They do not prove the vulnerability was discovered, attempted, or exploited on that domain.</p>}
-          {siteQuery && siteResults.length === 0 && <div className="no-match-note"><p><b>No NVD CVE records matched this term.</b> That only means NVD returned no matching CVE records. A website-specific security disclosure may be published without a CVE ID, or indexed elsewhere.</p><div className="web-search-links"><span>Search public reporting</span><a href={googleDisclosureUrl} target="_blank" rel="noreferrer">Google <Icon name="external" size={13} /></a><a href={bingDisclosureUrl} target="_blank" rel="noreferrer">Bing <Icon name="external" size={13} /></a></div></div>}
+          {!!disclosures.length && <div className="coverage-section disclosure-section"><div className="site-results-heading coverage-heading"><h2>Public disclosures</h2><span className="site-total">Curated sources</span></div><p className="match-disclaimer">Researcher reports may not have a CVE ID. Claims and responses are attributed to their sources.</p>{disclosures.map((entry) => <div className="disclosure-entry" key={entry.url}><a className="news-result-row" href={entry.url} target="_blank" rel="noreferrer"><span className="result-main"><b>{entry.title}</b><span>{entry.publisher} · {formatDate(entry.date)} · Researcher report</span></span><Icon name="external" size={15} /></a><p className="section-empty">{entry.summary}</p>{entry.contextUrl && <a className="all-references" href={entry.contextUrl} target="_blank" rel="noreferrer">Read independent coverage <Icon name="external" size={13} /></a>}</div>)}</div>}
+          {siteQuery && <p className="match-disclaimer">NVD records mention your search term in searchable content. They do not prove the vulnerability was discovered, attempted, or exploited on that domain.</p>}
+          {siteQuery && siteResults.length === 0 && <div className="no-match-note"><p>{siteNvdUnavailable ? <b>NVD is temporarily unavailable.</b> : <b>No NVD CVE records matched this term.</b>} Website disclosures may be published without a CVE ID or indexed elsewhere.</p><div className="web-search-links"><span>Search public reporting</span><a href={googleDisclosureUrl} target="_blank" rel="noreferrer">Google <Icon name="external" size={13} /></a><a href={bingDisclosureUrl} target="_blank" rel="noreferrer">Bing <Icon name="external" size={13} /></a></div></div>}
           {siteResults.map(({ cve: record }) => {
             const recordScore = metricFor(record)
             return <button className="site-result-row" key={record.id} onClick={() => { setInput(record.id); void lookup(record.id) }}>
