@@ -118,8 +118,6 @@
 .news-result-row .result-main span { display: block; color: var(--faint); font: 8px var(--mono); }
 .news-result-row > svg { flex: 0 0 auto; color: var(--muted); }
 .coverage-section { margin-top: 28px; padding: 20px 0 25px; border-top: 1px solid var(--line); }
-.disclosure-entry { padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
-.disclosure-entry .all-references { margin-top: 5px; }
 .coverage-heading { padding-bottom: 10px; }
 .coverage-heading h2 { font-size: 21px; }
 .section-empty { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }

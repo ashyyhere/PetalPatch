@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { findDisclosures } from './disclosures'
 import './App.css'
 
 type NvdCve = {
@@ -371,7 +370,6 @@ function App() {
   }).slice(0, 5), [cve])
   const externalDatabases = useMemo(() => cve ? externalDatabasesFor(cve.id) : [], [cve?.id])
   const disclosureQuery = siteQuery ? `"${siteQuery}" (vulnerability OR "security flaw" OR breach OR CVE)` : ''
-  const disclosures = useMemo(() => findDisclosures(siteQuery), [siteQuery])
   const googleDisclosureUrl = disclosureQuery ? `https://www.google.com/search?q=${encodeURIComponent(disclosureQuery)}` : ''
   const bingDisclosureUrl = disclosureQuery ? `https://www.bing.com/search?q=${encodeURIComponent(disclosureQuery)}` : ''
 
@@ -491,7 +489,6 @@ function App() {
 
         {searchMode === 'site' && !loading && !error && <section className="site-results" aria-live="polite">
           <div className="site-results-heading"><div><h2>{siteQuery ? `Results for “${siteQuery}”` : 'Search a site or product'}</h2></div>{siteQuery && <span className="site-total">{siteTotal.toLocaleString()} public records</span>}</div>
-          {!!disclosures.length && <div className="coverage-section disclosure-section"><div className="site-results-heading coverage-heading"><h2>Public disclosures</h2><span className="site-total">Curated sources</span></div><p className="match-disclaimer">Researcher reports may not have a CVE ID. Claims and responses are attributed to their sources.</p>{disclosures.map((entry) => <div className="disclosure-entry" key={entry.url}><a className="news-result-row" href={entry.url} target="_blank" rel="noreferrer"><span className="result-main"><b>{entry.title}</b><span>{entry.publisher} · {formatDate(entry.date)} · Researcher report</span></span><Icon name="external" size={15} /></a><p className="section-empty">{entry.summary}</p>{entry.contextUrl && <a className="all-references" href={entry.contextUrl} target="_blank" rel="noreferrer">Read independent coverage <Icon name="external" size={13} /></a>}</div>)}</div>}
           {siteQuery && <p className="match-disclaimer">NVD records mention your search term in searchable content. They do not prove the vulnerability was discovered, attempted, or exploited on that domain.</p>}
           {siteQuery && siteResults.length === 0 && <div className="no-match-note"><p>{siteNvdUnavailable ? <b>NVD is temporarily unavailable.</b> : <b>No NVD CVE records matched this term.</b>} Website disclosures may be published without a CVE ID or indexed elsewhere.</p><div className="web-search-links"><span>Search public reporting</span><a href={googleDisclosureUrl} target="_blank" rel="noreferrer">Google <Icon name="external" size={13} /></a><a href={bingDisclosureUrl} target="_blank" rel="noreferrer">Bing <Icon name="external" size={13} /></a></div></div>}
           {siteResults.map(({ cve: record }) => {
