@@ -328,3 +328,61 @@
   .report-actions { gap: 10px; }
   .icon-button, .source-link { font-size: 8px; }
 }
+
+/* Research console: flat surfaces, clear type, restrained technical details. */
+.history-rail { min-height: 64px; gap: 24px; border-bottom-color: var(--line); }
+.brand-name { font: 600 18px/1 var(--display); letter-spacing: -.045em; }
+.brand-mark, .brand-mark svg { width: 26px; height: 26px; }
+.brand-mark path { fill: var(--green); stroke: none; }
+.rail-heading, .history-empty { font-size: 12px; }
+.history-copy b, .history-copy small { font-size: 11px; }
+.rail-bottom, .clear-history { font-size: 11px; }
+.workspace { width: min(100%, 1120px); padding: 0 32px 32px; }
+.topbar { height: 52px; }
+.breadcrumbs, .topbar-status, .theme-toggle { font-size: 12px; }
+.search-zone { padding: 48px 0 28px; }
+.search-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.search-heading h1 { font: 600 clamp(42px, 6vw, 68px)/1.04 var(--display); letter-spacing: -.055em; }
+.search-heading p { max-width: none; font-size: 15px; line-height: 1.5; }
+.search-modes { gap: 22px; }
+.search-modes button, .search-meta, .search-meta button { font-size: 12px; }
+.search-form { border-radius: 8px; overflow: hidden; }
+.search-input-wrap input { font-size: 14px; }
+.search-button { font-size: 13px; }
+.report { gap: 30px; padding-top: 28px; }
+.report-main { border: 1px solid var(--line); border-radius: 10px; padding: 24px; background: var(--paper); }
+.report-title-row h2 { font: 600 clamp(24px, 3vw, 34px)/1.15 var(--display); letter-spacing: -.045em; }
+.severity-stamp, .record-state, .icon-button, .source-link { font-size: 11px; }
+.description { font-size: 15px; line-height: 1.7; }
+.data-rail { border: 1px solid var(--line); border-radius: 6px; }
+.data-point { padding: 12px; }
+.data-label, .data-point small { font-size: 10px; }
+.data-point b { font-size: 12px; }
+.section-title h3, .site-results-heading h2, .empty-report h2 { font-family: var(--display); font-weight: 600; }
+.section-title h3 { font-size: 19px; }
+.section-count, .repro-source-count, .side-label, .ref-count { font-size: 10px; }
+.product-index-bar, .product-filter input, .vendor-filter, .product-expand { font-size: 12px; }
+.product-entry-heading b { font-size: 14px; }
+.product-entry-heading span, .product-entry-versions, .vendor-filter small { font-size: 11px; }
+.report-side { padding-left: 20px; }
+.side-note, .side-empty, .database-link small, .reference-link, .ubuntu-note, .ubuntu-api-note, .reproduction-caveat { font-size: 12px; line-height: 1.55; }
+.database-link b, .domain-list li, .all-references, .ubuntu-record-link { font-size: 12px; }
+.unknown-state p { font: 600 16px/1.3 var(--display); }
+.reproduction-note, .section-empty, .match-disclaimer, .result-cap, .no-match-note p { font-size: 13px; }
+.reproduction-steps span, .reproduction-sources b, .reproduction-sources small { font-size: 11px; }
+.ubuntu-facts small, .ubuntu-facts b, .ubuntu-package > b, .ubuntu-status, .ubuntu-status strong { font-size: 11px; }
+.result-main b, .result-main span, .result-meta small, .site-total, .page-footer { font-size: 12px; }
+.empty-report { min-height: 180px; }
+.empty-report p { font-size: 14px; }
+@media (max-width: 900px) {
+  .report { grid-template-columns: minmax(0, 1fr) 210px; gap: 18px; }
+  .report-main { padding: 18px; }
+}
+@media (max-width: 700px) {
+  .workspace { padding: 0 16px 24px; }
+  .search-zone { padding-top: 32px; }
+  .report { grid-template-columns: minmax(0, 1fr); }
+  .report-main { padding: 15px; }
+  .report-side { padding-left: 0; }
+  .search-input-wrap input, .search-button { font-size: 12px; }
+}
