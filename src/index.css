@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter+Display:wght@500;600;700&display=swap');
 
 :root {
   color-scheme: light;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Geist', 'Inter', Arial, sans-serif;
   color: #171717;
   background: #fff;
   font-synthesis: none;
@@ -37,30 +37,30 @@
   --severity-low-bg: #eef6f7;
   --error: #873743;
   --error-line: #d6aab0;
-  --mono: 'DM Mono', 'Cascadia Code', Consolas, monospace;
-  --display: 'Newsreader', Georgia, serif;
+  --mono: 'Geist Mono', 'Cascadia Code', Consolas, monospace;
+  --display: 'Inter Display', 'Geist', Arial, sans-serif;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  background: #111210;
-  --canvas: #111210;
-  --paper: #171815;
-  --paper-blue: #1d1e1a;
-  --panel: #242520;
-  --line: #393a34;
-  --line-soft: #2b2c27;
-  --ink: #eeeee8;
-  --muted: #c0c1b9;
-  --faint: #9a9b93;
-  --green: #b7aaff;
+  background: #000;
+  --canvas: #000;
+  --paper: #0c0c0c;
+  --paper-blue: #111;
+  --panel: #141414;
+  --line: #282828;
+  --line-soft: #1d1d1d;
+  --ink: #f0f0f0;
+  --muted: #b6b6b6;
+  --faint: #999;
+  --green: #c5b6ff;
   --red: #ee9aa7;
   --blue: #91cad7;
   --lilac: #aaa0e8;
   --rose: #dda0ad;
   --focus: #b7aaff;
-  --surface-raised: #1c1d19;
-  --surface-subtle: #20211c;
+  --surface-raised: #101010;
+  --surface-subtle: #151515;
   --selection: #493c6d;
   --severity-high: #f0a0a8;
   --severity-high-bg: #332023;
