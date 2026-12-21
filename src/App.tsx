@@ -38,7 +38,7 @@ function readTheme(): Theme {
     const saved = localStorage.getItem(THEME_KEY)
     if (saved === 'light' || saved === 'dark') return saved
   } catch { /* Use the system preference when storage is unavailable. */ }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'dark'
 }
 
 function Icon({ name, size = 18 }: { name: 'search' | 'arrow' | 'external' | 'copy' | 'shield' | 'clock' | 'close' | 'refresh' | 'sun' | 'moon'; size?: number }) {
